@@ -1,0 +1,253 @@
+{
+  "name": "codex-audio-signals",
+  "displayName": "Codex Audio Signals",
+  "description": "Local, privacy-preserving audio cues for Codex reasoning sections, work blocks, and completed turns.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "license": "MIT",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MiNdLeSspathFinDeR/codex-audio-signals.git"
+  },
+  "homepage": "https://github.com/MiNdLeSspathFinDeR/codex-audio-signals#readme",
+  "bugs": {
+    "url": "https://github.com/MiNdLeSspathFinDeR/codex-audio-signals/issues"
+  },
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "codex",
+    "openai",
+    "audio",
+    "notifications",
+    "accessibility"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished",
+    "onCommand:codexAudio.toggle",
+    "onCommand:codexAudio.enable",
+    "onCommand:codexAudio.disable",
+    "onCommand:codexAudio.openSoundFolder",
+    "onCommand:codexAudio.reloadSounds",
+    "onCommand:codexAudio.testReasoning",
+    "onCommand:codexAudio.testBlock",
+    "onCommand:codexAudio.testTurn",
+    "onCommand:codexAudio.simulateEventSequence",
+    "onCommand:codexAudio.showDiagnostics",
+    "onCommand:codexAudio.uninstallHooks"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "codexAudio.toggle",
+        "title": "Codex Audio: Toggle",
+        "icon": "$(unmute)"
+      },
+      {
+        "command": "codexAudio.enable",
+        "title": "Codex Audio: Enable",
+        "icon": "$(unmute)"
+      },
+      {
+        "command": "codexAudio.disable",
+        "title": "Codex Audio: Disable",
+        "icon": "$(mute)"
+      },
+      {
+        "command": "codexAudio.openSoundFolder",
+        "title": "Codex Audio: Open Sound Folder",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "codexAudio.reloadSounds",
+        "title": "Codex Audio: Reload Sounds",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "codexAudio.testReasoning",
+        "title": "Codex Audio: Test Reasoning Sound"
+      },
+      {
+        "command": "codexAudio.testBlock",
+        "title": "Codex Audio: Test Block Sound"
+      },
+      {
+        "command": "codexAudio.testTurn",
+        "title": "Codex Audio: Test Turn Sound"
+      },
+      {
+        "command": "codexAudio.simulateEventSequence",
+        "title": "Codex Audio: Simulate Event Sequence"
+      },
+      {
+        "command": "codexAudio.showDiagnostics",
+        "title": "Codex Audio: Show Diagnostics",
+        "icon": "$(output)"
+      },
+      {
+        "command": "codexAudio.uninstallHooks",
+        "title": "Codex Audio: Safely Remove Codex Hooks"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "codexAudio.enable",
+          "when": "view == chatgpt.sidebarView && !codexAudio.enabled",
+          "group": "navigation@90"
+        },
+        {
+          "command": "codexAudio.disable",
+          "when": "view == chatgpt.sidebarView && codexAudio.enabled",
+          "group": "navigation@90"
+        },
+        {
+          "command": "codexAudio.enable",
+          "when": "view == chatgpt.sidebarSecondaryView && !codexAudio.enabled",
+          "group": "navigation@90"
+        },
+        {
+          "command": "codexAudio.disable",
+          "when": "view == chatgpt.sidebarSecondaryView && codexAudio.enabled",
+          "group": "navigation@90"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Codex Audio Signals",
+      "properties": {
+        "codexAudio.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable Codex audio signals."
+        },
+        "codexAudio.soundDirectory": {
+          "type": "string",
+          "default": "",
+          "scope": "window",
+          "description": "Directory containing reasoning.wav, block.wav, and turn.wav. Empty uses %USERPROFILE%\\.codex\\audio-signals\\sounds."
+        },
+        "codexAudio.reasoning.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Play a sound for each new visible reasoning summary section."
+        },
+        "codexAudio.block.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Play a sound when an executable Codex work item completes."
+        },
+        "codexAudio.turn.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Play a sound when a Codex turn completes."
+        },
+        "codexAudio.reasoning.minIntervalMs": {
+          "type": "number",
+          "minimum": 0,
+          "default": 250,
+          "description": "Minimum interval between reasoning sounds."
+        },
+        "codexAudio.block.minIntervalMs": {
+          "type": "number",
+          "minimum": 0,
+          "default": 150,
+          "description": "Minimum interval between block sounds."
+        },
+        "codexAudio.turn.minIntervalMs": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "description": "Minimum interval between turn sounds."
+        },
+        "codexAudio.turn.playOnCompleted": {
+          "type": "boolean",
+          "default": true,
+          "description": "Play the turn sound for completed turns."
+        },
+        "codexAudio.turn.playOnFailed": {
+          "type": "boolean",
+          "default": true,
+          "description": "Play the turn sound for failed turns."
+        },
+        "codexAudio.turn.playOnInterrupted": {
+          "type": "boolean",
+          "default": true,
+          "description": "Play the turn sound for interrupted turns."
+        },
+        "codexAudio.block.itemTypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "default": [
+            "commandExecution",
+            "fileChange",
+            "mcpToolCall",
+            "dynamicToolCall",
+            "collabToolCall",
+            "webSearch",
+            "imageView"
+          ],
+          "description": "App Server item types that count as completed work blocks."
+        },
+        "codexAudio.monitorAllThreads": {
+          "type": "boolean",
+          "default": true,
+          "description": "Monitor all active local Codex transcripts, not only the most recently registered thread."
+        },
+        "codexAudio.dropDuplicateEvents": {
+          "type": "boolean",
+          "default": true,
+          "description": "Suppress exact duplicate Codex events across providers."
+        },
+        "codexAudio.maxQueueSize": {
+          "type": "number",
+          "minimum": 4,
+          "maximum": 512,
+          "default": 64,
+          "description": "Maximum number of pending audio signals before new signals are dropped with a diagnostic warning."
+        },
+        "codexAudio.diagnostics": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable metadata-only diagnostics. Prompt, response, reasoning, tool payload, file content, and secrets are never logged."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "clean": "node ./scripts/clean.mjs",
+    "generate:sounds": "node ./scripts/generate-default-sounds.mjs",
+    "build": "npm run generate:sounds && tsc -p tsconfig.json",
+    "build:test": "node ./scripts/clean-tests.mjs && tsc -p tsconfig.test.json",
+    "lint": "eslint src test scripts --max-warnings=0 && tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "test": "npm run build:test && node ./scripts/run-tests.mjs",
+    "test:integration": "npm run build:test && node ./scripts/run-vscode-integration.mjs",
+    "test:audio": "npm run build && node ./scripts/test-audio-worker.mjs",
+    "package": "npm run clean && npm run build && node ./scripts/package-extension.mjs",
+    "check:release-tag": "node ./scripts/check-release-tag.mjs",
+    "install:local-hooks": "npm run build && node ./scripts/install-hooks-local.mjs",
+    "uninstall:local-hooks": "npm run build && node ./scripts/uninstall-hooks-local.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.31.0",
+    "@types/node": "^22.16.0",
+    "@types/vscode": "^1.96.0",
+    "@vscode/test-electron": "^3.0.0",
+    "@vscode/vsce": "^3.6.0",
+    "eslint": "^9.31.0",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.37.0"
+  }
+}

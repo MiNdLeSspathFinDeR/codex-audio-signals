@@ -1,0 +1,17 @@
+.github/**
+docs/**
+.vscode/**
+.vscode-test/**
+.git*
+src/**
+test/**
+out-test/**
+scripts/**
+tsconfig*.json
+eslint.config.mjs
+node_modules/**
+*.vsix
+**/*.map
+PUBLISHING.md
+SECURITY.md
+CONTRIBUTING.md
